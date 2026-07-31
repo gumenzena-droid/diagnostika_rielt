@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090715">
+  <meta name="description" content="AI-диагностика риелтора от Evolution Estate Lab">
+  <title>AI-диагностика риелтора — Evolution Estate Lab</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #090715;
+      --panel: rgba(27, 17, 42, .78);
+      --panel-2: rgba(255, 255, 255, .055);
+      --ink: #fffaf3;
+      --muted: #bdb5c9;
+      --violet: #a978ff;
+      --violet-2: #7044ca;
+      --gold: #b08a43;
+      --cream: #f1e8d8;
+      --green: #89e8b3;
+      --danger: #ff8796;
+      --line: rgba(255,255,255,.11);
+      --shadow: 0 28px 90px rgba(0,0,0,.45);
+      --radius: 26px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 16% -8%, rgba(169,120,255,.26), transparent 34rem),
+        radial-gradient(circle at 100% 42%, rgba(176,138,67,.12), transparent 28rem),
+        linear-gradient(145deg, #090715 0%, #110b1b 55%, #08060f 100%);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .13;
+      background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+      background-size: 42px 42px;
+      mask-image: linear-gradient(to bottom, #000, transparent 78%);
+    }
+
+    button { font: inherit; }
+    button:focus-visible { outline: 3px solid rgba(169,120,255,.5); outline-offset: 3px; }
+    .shell { position: relative; width: min(100%, 760px); min-height: 100vh; margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 18px max(30px, env(safe-area-inset-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 26px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark { display: block; width: 42px; height: 42px; border: 1px solid rgba(214,184,111,.35); border-radius: 13px; object-fit: cover; box-shadow: 0 0 24px rgba(169,120,255,.22), inset 0 1px rgba(255,255,255,.18); }
+    .brand-name { font-size: 13px; line-height: 1.15; letter-spacing: .09em; text-transform: uppercase; font-weight: 800; }
+    .brand-name span { display: block; color: var(--muted); font-size: 9px; margin-top: 4px; letter-spacing: .2em; }
+    .source-pill { color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 10px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; background: rgba(255,255,255,.035); }
+
+    .screen { display: none; animation: rise .42s ease both; }
+    .screen.active { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    .hero { padding: 22px 0 10px; }
+    .hero-grid { display: grid; grid-template-columns: 1.08fr .92fr; gap: 24px; align-items: center; }
+    .hero-copy { position: relative; z-index: 3; }
+    .eva-stage { position: relative; min-height: 420px; perspective: 900px; isolation: isolate; }
+    .eva-stage::before, .eva-stage::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .eva-stage::before { inset: 8% -8% 4% 0; border: 1px solid rgba(169,120,255,.28); box-shadow: 0 0 60px rgba(113,68,202,.16), inset 0 0 60px rgba(113,68,202,.1); transform: rotateX(66deg) rotateZ(-9deg); animation: orbit 11s linear infinite; }
+    .eva-stage::after { width: 72%; height: 72%; left: 13%; top: 11%; border: 1px dashed rgba(214,184,111,.25); animation: orbitReverse 16s linear infinite; }
+    .eva-frame { position: absolute; inset: 3% 3% 2% 3%; overflow: hidden; border-radius: 32px 32px 120px 32px; border: 1px solid rgba(169,120,255,.34); background: linear-gradient(150deg, rgba(169,120,255,.1), rgba(6,4,12,.7)); box-shadow: 0 30px 90px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.11); transform: rotateY(-5deg) rotateX(2deg); animation: evaFloat 6s ease-in-out infinite; }
+    .eva-frame::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 28%, rgba(255,255,255,.16) 46%, transparent 62%); transform: translateX(-130%); animation: scan 5.8s ease-in-out infinite; mix-blend-mode: screen; }
+    .eva-image { width: 100%; height: 100%; object-fit: cover; object-position: 52% center; filter: contrast(1.08) saturate(1.05); }
+    .eva-id { position: absolute; z-index: 3; left: -3px; bottom: 22px; max-width: 82%; padding: 13px 15px; border-radius: 0 15px 15px 0; border: 1px solid rgba(214,184,111,.24); border-left: 2px solid var(--gold); background: rgba(9,7,21,.83); backdrop-filter: blur(14px); box-shadow: 0 12px 38px rgba(0,0,0,.32); }
+    .eva-id strong { display: block; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+    .eva-id span { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.35; }
+    .eva-dot { position: absolute; z-index: 4; top: 18px; right: 18px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); box-shadow: 0 0 18px var(--green); animation: pulse 1.3s ease-in-out infinite alternate; }
+    @keyframes orbit { to { transform: rotateX(66deg) rotateZ(351deg); } }
+    @keyframes orbitReverse { to { transform: rotate(-360deg); } }
+    @keyframes evaFloat { 0%,100% { transform: rotateY(-5deg) rotateX(2deg) translateY(0); } 50% { transform: rotateY(1deg) rotateX(-1deg) translateY(-9px); } }
+    @keyframes scan { 0%,40% { transform: translateX(-130%); } 75%,100% { transform: translateX(150%); } }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--cream); font-size: 11px; font-weight: 800; letter-spacing: .15em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 28px; height: 1px; background: linear-gradient(90deg, var(--violet), var(--gold)); }
+    h1 { max-width: 690px; margin: 18px 0 14px; font-size: clamp(42px, 8vw, 68px); line-height: .96; letter-spacing: -.055em; font-weight: 300; text-transform: uppercase; }
+    h1 em { color: var(--violet); font-style: normal; }
+    .lead { max-width: 630px; margin: 0; color: #d8d0df; font-size: clamp(17px, 4vw, 21px); line-height: 1.52; }
+
+    .value-card, .question-card, .result-card, .lab-card { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: linear-gradient(145deg, rgba(32,21,48,.9), rgba(15,11,24,.82)); box-shadow: var(--shadow), inset 0 1px rgba(255,255,255,.06); }
+    .value-card { margin: 28px 0 20px; padding: 22px; }
+    .value-card::after { content: ""; position: absolute; width: 150px; height: 150px; right: -70px; top: -70px; border-radius: 50%; background: rgba(169,120,255,.13); filter: blur(6px); }
+    .value-title { margin: 0 0 14px; font-size: 13px; color: var(--cream); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .value-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .value-list li { display: flex; align-items: flex-start; gap: 11px; color: #e8e1ed; font-size: 15px; line-height: 1.35; }
+    .value-list i { flex: 0 0 auto; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(137,232,179,.12); color: var(--green); font-style: normal; font-size: 12px; }
+
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0; }
+    .meta span { border: 1px solid var(--line); color: var(--muted); background: rgba(255,255,255,.035); border-radius: 999px; padding: 8px 11px; font-size: 12px; }
+
+    .primary, .secondary, .ghost { width: 100%; border: 0; border-radius: 17px; min-height: 58px; padding: 14px 19px; cursor: pointer; font-weight: 850; transition: transform .2s ease, filter .2s ease, border-color .2s ease; }
+    .primary { color: #0d0914; background: linear-gradient(120deg, #d0adff 0%, #a978ff 47%, #d7b66c 130%); box-shadow: 0 16px 38px rgba(117,72,202,.27); }
+    .secondary { color: var(--ink); background: linear-gradient(120deg, rgba(169,120,255,.2), rgba(176,138,67,.12)); border: 1px solid rgba(169,120,255,.34); }
+    .ghost { color: var(--muted); background: rgba(255,255,255,.035); border: 1px solid var(--line); }
+    .primary:hover, .secondary:hover, .ghost:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .note { margin: 13px 0 0; text-align: center; color: #817a8b; font-size: 11px; line-height: 1.45; }
+    .eva-guide { display: flex; align-items: center; gap: 12px; margin: 0 0 16px; padding: 12px 14px; border: 1px solid rgba(169,120,255,.22); border-radius: 16px; background: rgba(169,120,255,.06); }
+    .eva-guide img { width: 42px; height: 42px; border-radius: 13px; object-fit: cover; border: 1px solid rgba(214,184,111,.3); }
+    .eva-guide strong { display: block; color: var(--cream); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+    .eva-guide span { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; }
+
+    .progress-wrap { margin: 8px 0 20px; }
+    .progress-head { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 12px; margin-bottom: 9px; }
+    .progress { height: 6px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.08); }
+    .progress > div { height: 100%; width: 10%; border-radius: inherit; background: linear-gradient(90deg, var(--violet), #d2adff, var(--gold)); transition: width .35s ease; }
+
+    .question-card { padding: 24px; }
+    .category { color: var(--violet); font-size: 11px; font-weight: 850; letter-spacing: .13em; text-transform: uppercase; }
+    .question-card h2 { margin: 13px 0 22px; font-size: clamp(25px, 6vw, 34px); line-height: 1.16; letter-spacing: -.025em; }
+    .answers { display: grid; gap: 10px; }
+    .answer { position: relative; width: 100%; display: flex; align-items: flex-start; gap: 13px; text-align: left; color: #e9e3ee; border: 1px solid var(--line); border-radius: 17px; background: rgba(255,255,255,.035); padding: 15px; cursor: pointer; line-height: 1.38; transition: .18s ease; }
+    .answer:hover { border-color: rgba(169,120,255,.4); background: rgba(169,120,255,.08); }
+    .answer.selected { border-color: var(--violet); background: linear-gradient(110deg, rgba(169,120,255,.17), rgba(176,138,67,.07)); box-shadow: inset 0 0 0 1px rgba(169,120,255,.2); }
+    .answer-index { flex: 0 0 auto; display: grid; place-items: center; width: 27px; height: 27px; border: 1px solid rgba(255,255,255,.15); border-radius: 9px; color: var(--muted); font-size: 11px; font-weight: 850; }
+    .answer.selected .answer-index { color: #110b19; background: var(--violet); border-color: var(--violet); }
+    .quiz-actions { display: grid; grid-template-columns: .42fr 1fr; gap: 10px; margin-top: 17px; }
+    .quiz-actions button { min-height: 52px; }
+    .primary[disabled] { opacity: .36; cursor: not-allowed; transform: none; }
+
+    .analyzing { min-height: 65vh; display: grid; place-items: center; text-align: center; }
+    .orb { position: relative; width: 110px; height: 110px; margin: 0 auto 28px; border-radius: 50%; border: 1px solid rgba(169,120,255,.5); box-shadow: inset 0 0 30px rgba(169,120,255,.2), 0 0 60px rgba(169,120,255,.18); }
+    .orb::before, .orb::after { content: ""; position: absolute; border-radius: 50%; }
+    .orb::before { inset: 11px; border: 2px dashed rgba(241,232,216,.4); animation: spin 4s linear infinite; }
+    .orb::after { inset: 31px; background: radial-gradient(circle at 30% 30%, #d6baff, var(--violet-2)); box-shadow: 0 0 30px var(--violet-2); animation: pulse 1.2s ease-in-out infinite alternate; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { to { transform: scale(1.12); filter: brightness(1.2); } }
+    .analyzing h2 { margin: 0 0 10px; font-size: 29px; }
+    .analyzing p { color: var(--muted); }
+
+    .result-hero { padding: 14px 0 18px; }
+    .score-line { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-top: 18px; }
+    .result-level { margin: 8px 0 0; font-size: clamp(36px, 8vw, 58px); font-weight: 300; line-height: .98; letter-spacing: -.05em; text-transform: uppercase; }
+    .score { flex: 0 0 auto; text-align: right; }
+    .score strong { display: block; color: var(--violet); font-size: 38px; line-height: 1; }
+    .score span { color: var(--muted); font-size: 11px; }
+    .result-card { margin: 15px 0; padding: 21px; }
+    .result-card h3 { margin: 0 0 12px; color: var(--cream); font-size: 13px; text-transform: uppercase; letter-spacing: .1em; }
+    .result-card p { margin: 0; color: #ddd6e3; line-height: 1.55; }
+    .accent-card { border-color: rgba(169,120,255,.3); background: linear-gradient(145deg, rgba(73,43,118,.34), rgba(19,13,29,.9)); }
+    .direction { margin-top: 10px !important; color: white !important; font-size: 19px; font-weight: 750; }
+
+    .bars { display: grid; gap: 13px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 7px; font-size: 12px; color: #d9d1df; }
+    .bar-head span:last-child { color: var(--muted); }
+    .bar { height: 7px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; }
+    .bar div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--violet-2), var(--violet), var(--gold)); }
+
+    .timeline { position: relative; display: grid; gap: 13px; }
+    .step { display: grid; grid-template-columns: 48px 1fr; gap: 13px; align-items: start; }
+    .step-badge { display: grid; place-items: center; min-height: 48px; padding: 5px; border-radius: 15px; color: var(--cream); background: rgba(169,120,255,.12); border: 1px solid rgba(169,120,255,.25); font-size: 11px; font-weight: 850; text-align: center; }
+    .step h4 { margin: 1px 0 5px; font-size: 16px; }
+    .step p { font-size: 14px; color: var(--muted); }
+    .action-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+    .action-list li { display: grid; grid-template-columns: 25px 1fr; gap: 10px; color: #e5dfe9; line-height: 1.4; }
+    .action-list b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; background: rgba(137,232,179,.12); color: var(--green); font-size: 11px; }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tool { border-radius: 12px; padding: 10px 11px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: #ded6e5; font-size: 12px; }
+    .cta-stack { display: grid; gap: 10px; margin: 18px 0 10px; }
+    .portal-card { position: relative; overflow: hidden; margin: 22px 0 14px; padding: 24px; border: 1px solid rgba(183,139,255,.5); border-radius: 27px; background: radial-gradient(circle at 85% 15%, rgba(169,120,255,.34), transparent 34%), linear-gradient(145deg, rgba(48,25,78,.95), rgba(10,7,17,.96)); box-shadow: 0 26px 80px rgba(73,34,126,.35), inset 0 1px rgba(255,255,255,.12); }
+    .portal-card::before { content: ""; position: absolute; width: 190px; height: 190px; right: -68px; top: -82px; border: 1px solid rgba(214,184,111,.28); border-radius: 50%; box-shadow: inset 0 0 40px rgba(169,120,255,.2); animation: portal 5s ease-in-out infinite; }
+    @keyframes portal { 50% { transform: scale(1.09) rotate(12deg); box-shadow: inset 0 0 68px rgba(169,120,255,.35), 0 0 40px rgba(169,120,255,.2); } }
+    .portal-card > * { position: relative; z-index: 2; }
+    .portal-kicker { color: var(--gold); font-size: 10px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+    .portal-card h3 { max-width: 490px; margin: 10px 0 9px; font-size: clamp(25px, 6vw, 34px); line-height: 1.08; letter-spacing: -.035em; }
+    .portal-card p { max-width: 530px; margin: 0 0 16px; color: #d7cfdf; line-height: 1.45; }
+    .portal-card p strong { color: #fff; font-weight: 850; }
+    .portal-benefits { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 17px; }
+    .portal-benefits span { min-height: 68px; display: flex; align-items: flex-end; padding: 10px; border: 1px solid rgba(255,255,255,.1); border-radius: 13px; background: rgba(255,255,255,.045); color: #eee8f2; font-size: 11px; line-height: 1.25; }
+    .portal-button { position: relative; overflow: hidden; min-height: 68px; padding-right: 54px; font-size: clamp(13px, 3.5vw, 16px); letter-spacing: .01em; }
+    .portal-button::after { content: "→"; position: absolute; right: 20px; font-size: 24px; transition: transform .2s ease; }
+    .portal-button:hover::after { transform: translateX(5px); }
+    .share-row { display: grid; grid-template-columns: 1fr .62fr; gap: 10px; }
+    .image-modal { position: fixed; z-index: 100; inset: 0; display: none; place-items: center; padding: 16px; background: rgba(4,3,9,.9); backdrop-filter: blur(18px); }
+    .image-modal.open { display: grid; animation: rise .3s ease both; }
+    .image-modal-card { width: min(100%, 520px); max-height: 94vh; overflow: auto; border: 1px solid rgba(169,120,255,.34); border-radius: 23px; padding: 14px; background: #100b1a; box-shadow: 0 30px 100px #000; }
+    .image-modal img { display: block; width: 100%; border-radius: 14px; background: #090715; }
+    .image-modal-actions { display: grid; grid-template-columns: 1fr .5fr; gap: 9px; margin-top: 11px; }
+    .image-modal-actions button { min-height: 51px; }
+    .image-modal-note { margin: 10px 7px 2px; color: var(--muted); font-size: 11px; line-height: 1.4; text-align: center; }
+    .privacy { color: #827b8b; text-align: center; font-size: 10px; line-height: 1.5; padding: 4px 12px; }
+
+    .lab-hero { padding: 20px 0; }
+    .lab-hero h2 { margin: 14px 0 10px; font-size: clamp(38px, 9vw, 60px); font-weight: 300; line-height: .98; letter-spacing: -.05em; text-transform: uppercase; }
+    .lab-hero p { color: var(--muted); font-size: 17px; line-height: 1.5; }
+    .lab-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 11px; margin: 18px 0; }
+    .lab-card { min-height: 138px; padding: 17px; }
+    .lab-card small { display: block; color: var(--violet); text-transform: uppercase; letter-spacing: .1em; font-weight: 800; margin-bottom: 22px; }
+    .lab-card strong { display: block; font-size: 16px; line-height: 1.25; }
+    .lab-card span { display: block; margin-top: 7px; color: var(--muted); font-size: 12px; line-height: 1.35; }
+    .user-mini { display: flex; align-items: center; gap: 13px; }
+    .avatar { display: grid; place-items: center; flex: 0 0 auto; width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(145deg, var(--violet), var(--gold)); color: #110b18; font-weight: 900; font-size: 18px; }
+    .user-mini strong { display: block; }
+    .user-mini span { color: var(--muted); font-size: 12px; }
+    .footer { margin-top: 28px; padding: 18px 0 4px; border-top: 1px solid var(--line); color: #736c7c; text-align: center; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+
+    @media (max-width: 430px) {
+      .shell { padding-left: 14px; padding-right: 14px; }
+      .source-pill { display: none; }
+      .question-card { padding: 19px 15px; }
+      .answer { padding: 14px 12px; font-size: 14px; }
+      .result-card { padding: 18px 16px; }
+      .quiz-actions { grid-template-columns: .38fr 1fr; }
+      .hero-grid { grid-template-columns: 1fr; gap: 8px; }
+      .eva-stage { min-height: 355px; order: -1; margin-top: -2px; }
+      .eva-frame { inset: 0 7% 2% 7%; border-radius: 27px 27px 94px 27px; }
+      h1 { font-size: clamp(39px, 12vw, 54px); }
+      .portal-benefits { grid-template-columns: 1fr; }
+      .portal-benefits span { min-height: 46px; align-items: center; }
+      .share-row, .image-modal-actions { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 431px) and (max-width: 720px) { .hero-grid { grid-template-columns: 1fr; } .eva-stage { min-height: 410px; order: -1; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <img class="brand-mark" src="https://i.postimg.cc/QMphrXtD/photo-2026-05-11-14-07-25.jpg" alt="Логотип Evolution Estate Lab" crossorigin="anonymous">
+        <div class="brand-name">Evolution Estate <span>Lab</span></div>
+      </div>
+      <div class="source-pill" id="sourcePill">AI-диагностика</div>
+    </header>
+
+    <section class="screen active" id="introScreen">
+      <div class="hero">
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow">Персональная диагностика</div>
+            <h1>Ваш <em>AI-код</em> риелтора</h1>
+            <p class="lead">Определите свой уровень, найдите главную точку роста и получите понятный маршрут внедрения нейросетей на 30 дней.</p>
+          </div>
+          <div class="eva-stage" aria-label="Эва — цифровой интеллект Evolution Estate Lab">
+            <div class="eva-frame">
+              <img class="eva-image" src="https://i.postimg.cc/YS1Mwp9w/photo-2026-05-11-17-37-38.jpg" alt="Эва — цифровой проводник Evolution Estate Lab" crossorigin="anonymous">
+              <span class="eva-dot" aria-hidden="true"></span>
+              <div class="eva-id"><strong>Эва · система активна</strong><span>Evolution Virtual Assistant</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="value-card">
+        <p class="value-title">После диагностики вы узнаете</p>
+        <ul class="value-list">
+          <li><i>✓</i><span>где вы находитесь сейчас и что уже работает;</span></li>
+          <li><i>✓</i><span>какое ограничение сильнее всего сдерживает рост;</span></li>
+          <li><i>✓</i><span>в каком направлении двигаться и что делать сначала;</span></li>
+          <li><i>✓</i><span>какие AI-инструменты подойдут именно вам.</span></li>
+        </ul>
+      </div>
+      <div class="meta"><span>10 вопросов</span><span>≈ 3 минуты</span><span>Результат сразу</span></div>
+      <button class="primary" id="startBtn">Получить мой AI-маршрут</button>
+      <p class="note">Диагностика бесплатна. Результат сохраняется на вашем устройстве.</p>
+    </section>
+
+    <section class="screen" id="quizScreen">
+      <div class="progress-wrap">
+        <div class="progress-head"><span id="progressCategory">Владение нейросетями</span><span id="progressCount">1 из 10</span></div>
+        <div class="progress"><div id="progressBar"></div></div>
+      </div>
+      <article class="question-card">
+        <div class="eva-guide"><img src="https://i.postimg.cc/YS1Mwp9w/photo-2026-05-11-17-37-38.jpg" alt="Эва"><div><strong>Эва анализирует</strong><span>Отвечайте так, как происходит сейчас, а не как хотелось бы.</span></div></div>
+        <div class="category" id="questionCategory"></div>
+        <h2 id="questionText"></h2>
+        <div class="answers" id="answers"></div>
+        <div class="quiz-actions">
+          <button class="ghost" id="backBtn" aria-label="Предыдущий вопрос">Назад</button>
+          <button class="primary" id="nextBtn" disabled>Далее</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="screen" id="analyzingScreen">
+      <div class="analyzing">
+        <div>
+          <div class="orb" aria-hidden="true"></div>
+          <h2>Собираем ваш AI-маршрут</h2>
+          <p id="analysisLine">Определяем сильные стороны…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="result-hero">
+        <div class="eyebrow">Ваш персональный результат</div>
+        <div class="score-line">
+          <div><div class="result-level" id="resultLevel">AI-Практик</div></div>
+          <div class="score"><strong id="resultScore">17</strong><span>из 30 баллов</span></div>
+        </div>
+      </div>
+
+      <div class="eva-guide"><img src="https://i.postimg.cc/YS1Mwp9w/photo-2026-05-11-17-37-38.jpg" alt="Эва"><div><strong>Эва завершила анализ</strong><span>Я определила ваш уровень, точку роста и оптимальный вектор движения.</span></div></div>
+
+      <article class="result-card accent-card">
+        <h3>Главная точка роста</h3>
+        <p id="weakMessage"></p>
+        <p class="direction" id="direction"></p>
+      </article>
+
+      <article class="result-card">
+        <h3>Ваш профиль по пяти направлениям</h3>
+        <div class="bars" id="bars"></div>
+      </article>
+
+      <article class="result-card">
+        <h3>Ваш вектор движения</h3>
+        <div class="timeline">
+          <div class="step"><div class="step-badge">Сейчас</div><div><h4 id="nowTitle"></h4><p id="nowText"></p></div></div>
+          <div class="step"><div class="step-badge">7 дней</div><div><h4>Запустить первые изменения</h4><p id="weekText"></p></div></div>
+          <div class="step"><div class="step-badge">30 дней</div><div><h4>Собрать рабочую систему</h4><p id="monthText"></p></div></div>
+          <div class="step"><div class="step-badge">90 дней</div><div><h4>Закрепить и масштабировать</h4><p id="quarterText"></p></div></div>
+        </div>
+      </article>
+
+      <article class="result-card">
+        <h3>Первые действия</h3>
+        <ul class="action-list" id="actions"></ul>
+      </article>
+
+      <article class="result-card">
+        <h3>Рекомендуемые инструменты</h3>
+        <div class="tools" id="tools"></div>
+      </article>
+
+      <article class="portal-card">
+        <div class="portal-kicker">Твой следующий шаг · доступно сразу</div>
+        <h3>Твоя система усиления уже готова</h3>
+        <p><strong>Нажми на кнопку и перейди в свой ИИ-кабинет.</strong> Там тебя ждут готовые инструменты, которые можно внедрить уже сегодня и усилить себя в разы.</p>
+        <div class="portal-benefits"><span>Персональные AI-ассистенты</span><span>Готовые промпты и сервисы</span><span>Твой маршрут и прогресс</span></div>
+        <button class="primary portal-button" id="labBtn">Перейти в лабораторию риелтора</button>
+      </article>
+
+      <div class="cta-stack">
+        <div class="share-row"><button class="secondary" id="saveBtn">Сохранить результат как картинку</button><button class="ghost" id="restartBtn">Пройти заново</button></div>
+      </div>
+      <p class="privacy" id="saveStatus">Будет создана чёткая карточка PNG размером 1080×1350 пикселей.</p>
+    </section>
+
+    <section class="screen" id="labScreen">
+      <div class="lab-hero">
+        <div class="eyebrow">Ваш цифровой кабинет</div>
+        <h2>Evolution Estate Lab</h2>
+        <p>Персональная среда, где нейросети превращаются в контент, клиентов, сделки и рост.</p>
+      </div>
+      <article class="result-card user-mini">
+        <div class="avatar" id="userAvatar">E</div>
+        <div><strong id="userName">Ваш AI-кабинет</strong><span id="labSummary">Маршрут сохранён</span></div>
+      </article>
+      <div class="lab-grid">
+        <article class="lab-card"><small>01 · Маршрут</small><strong>Мой план развития</strong><span>Действия на 7, 30 и 90 дней</span></article>
+        <article class="lab-card"><small>02 · Практика</small><strong>AI-инструменты</strong><span>Ассистенты под вашу задачу</span></article>
+        <article class="lab-card"><small>03 · Система</small><strong>Получить клиентов</strong><span>Лид-магниты, контент и воронки</span></article>
+        <article class="lab-card"><small>04 · Рост</small><strong>Мой прогресс</strong><span>Результаты и повторная диагностика</span></article>
+      </div>
+      <article class="result-card accent-card">
+        <h3>Ваш первый шаг</h3>
+        <p id="labFirstAction"></p>
+      </article>
+      <button class="secondary" id="backResultBtn">Вернуться к результату</button>
+      <div class="footer">Evolution Estate Lab · Елена Гумен</div>
+    </section>
+  </main>
+
+  <div class="image-modal" id="imageModal" role="dialog" aria-modal="true" aria-label="Сохранение результата">
+    <div class="image-modal-card">
+      <img id="resultImagePreview" alt="Карточка результата AI-диагностики">
+      <div class="image-modal-actions"><button class="primary" id="downloadImageBtn">Скачать PNG</button><button class="ghost" id="closeImageBtn">Закрыть</button></div>
+      <p class="image-modal-note">На телефоне также можно нажать и удерживать изображение, чтобы сохранить его в галерею.</p>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const tg = window.Telegram?.WebApp;
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        try { tg.setHeaderColor('#090715'); tg.setBackgroundColor('#090715'); } catch (_) {}
+      }
+
+      const categories = {
+        ai: 'Владение нейросетями',
+        brand: 'Упаковка и личный бренд',
+        content: 'Контент',
+        leads: 'Привлечение клиентов',
+        sales: 'Продажи и системность'
+      };
+
+      const questions = [
+        { category: 'ai', text: 'Как часто вы используете нейросети в работе?', answers: ['Пока не использую', 'Иногда задаю простые вопросы', 'Использую несколько раз в неделю', 'Нейросети ежедневно встроены в мою работу'] },
+        { category: 'ai', text: 'Как обычно выглядит ваша работа с ИИ?', answers: ['Не знаю, с чего начать', 'Пишу простые запросы и часто получаю общий результат', 'Даю контекст и умею дорабатывать результат', 'Использую готовые инструкции и специализированных AI-ассистентов'] },
+        { category: 'brand', text: 'Насколько понятно клиенту, почему нужно обратиться именно к вам?', answers: ['Пока это никак не сформулировано', 'Есть общее описание моих услуг', 'Сформулированы специализация и преимущества', 'Есть сильное позиционирование, оффер и доказательства экспертности'] },
+        { category: 'brand', text: 'Как представлена ваша экспертность в интернете?', answers: ['Практически никак', 'Есть личная страница без профессиональной упаковки', 'Есть оформленный канал или социальная сеть', 'Экспертная упаковка системно приводит обращения'] },
+        { category: 'content', text: 'Как вы создаёте профессиональный контент?', answers: ['Практически ничего не публикую', 'Публикую нерегулярно, когда появляется идея', 'Есть рубрики и примерный контент-план', 'Контент создаётся системно и связан с моими услугами'] },
+        { category: 'content', text: 'Как вы используете ИИ для создания контента?', answers: ['Никак', 'Иногда прошу написать отдельный пост', 'Создаю посты, сценарии, Stories и идеи', 'Использую единую AI-систему создания и переработки контента'] },
+        { category: 'leads', text: 'Есть ли у вас стабильная система привлечения новых клиентов?', answers: ['Нет, клиенты появляются случайно', 'В основном работаю по рекомендациям', 'Использую один или два источника', 'Работает несколько прогнозируемых каналов привлечения'] },
+        { category: 'leads', text: 'Что происходит после знакомства потенциального клиента с вами?', answers: ['Человек либо обращается, либо исчезает', 'Стараюсь поддерживать контакт вручную', 'Есть полезный материал, канал или несколько касаний', 'Есть лид-магнит, прогрев и понятный путь до обращения'] },
+        { category: 'sales', text: 'Как вы обрабатываете обращения и возражения клиентов?', answers: ['Каждый раз импровизирую', 'Использую отдельные заготовки', 'Есть скрипты и понятная структура общения', 'ИИ помогает готовить персональные ответы и сценарии'] },
+        { category: 'sales', text: 'Насколько системно организована ваша работа?', answers: ['Большая часть информации находится в голове и переписках', 'Использую заметки и отдельные таблицы', 'Есть база клиентов, шаблоны и контроль задач', 'Работа выстроена как система: аналитика, автоматизация и AI-ассистенты'] }
+      ];
+
+      const priority = ['leads', 'sales', 'brand', 'content', 'ai'];
+      const routes = {
+        ai: {
+          title: 'Освоить ИИ как рабочий инструмент',
+          weak: 'Вы пока используете лишь небольшую часть возможностей нейросетей.',
+          direction: 'От случайных запросов — к постоянным AI-ассистентам.',
+          now: 'Создать прочный AI-фундамент',
+          nowText: 'Сначала нужно научиться ставить задачи, передавать контекст и сохранять удачные рабочие сценарии.',
+          week: 'Передать ИИ одну повторяющуюся задачу и создать три рабочих шаблона запросов.',
+          month: 'Подключить персональный контекст и набор ассистентов для контента, объектов и общения с клиентами.',
+          quarter: 'Встроить ИИ в ежедневные процессы и измерить, сколько времени он экономит.',
+          actions: ['Сформировать личный AI-профиль риелтора', 'Выбрать пять повторяющихся задач', 'Подключить первого специализированного ассистента'],
+          tools: ['AI-профиль риелтора', 'Библиотека базовых промптов', 'Составитель объявлений']
+        },
+        brand: {
+          title: 'Упаковать эксперта',
+          weak: 'Клиенту сложно быстро понять вашу ценность и отличие от других риелторов.',
+          direction: 'От «я оказываю услуги» — к сильному и понятному образу эксперта.',
+          now: 'Сформулировать свою ценность',
+          nowText: 'Нужно определить аудиторию, специализацию и причину, по которой клиент выбирает именно вас.',
+          week: 'Провести AI-распаковку и сформулировать позиционирование, оффер и три доказательства экспертности.',
+          month: 'Обновить описание профиля, закреплённый пост, кейсы и визуальную упаковку.',
+          quarter: 'Связать личный бренд с контентом, лид-магнитами и продуктами.',
+          actions: ['Выбрать приоритетный сегмент клиентов', 'Пройти AI-распаковку личного бренда', 'Сформулировать сильный оффер'],
+          tools: ['Распаковщик личного бренда', 'Конструктор позиционирования', 'Генератор поста-знакомства']
+        },
+        content: {
+          title: 'Создать контент-систему',
+          weak: 'Ваша экспертность не получает достаточной видимости, а публикации пока не работают как единая система.',
+          direction: 'От случайных публикаций — к контенту, который формирует доверие и приводит обращения.',
+          now: 'Определить роль контента',
+          nowText: 'Контент должен быть связан с задачами аудитории и следующим шагом потенциального клиента.',
+          week: 'Создать рубрики и семь публикаций на основе реальных вопросов клиентов.',
+          month: 'Собрать контент-план, форматы, призывы к действию и процесс переработки одной идеи в несколько материалов.',
+          quarter: 'Связать контент с лид-магнитом, прогревом и аналитикой обращений.',
+          actions: ['Определить три задачи контента', 'Создать пять постоянных рубрик', 'Подготовить семь публикаций с AI-ассистентом'],
+          tools: ['Контент-менеджер Telegram', 'Создатель сторителлинга', 'Генератор каруселей']
+        },
+        leads: {
+          title: 'Создать систему клиентов',
+          weak: 'У вас пока нет прогнозируемого пути появления новых обращений.',
+          direction: 'От случайных рекомендаций — к управляемой системе привлечения клиентов.',
+          now: 'Выбрать точку входа клиента',
+          nowText: 'Нужно связать конкретную аудиторию, её проблему, полезный материал и понятный переход к консультации.',
+          week: 'Выбрать сегмент, определить его главный запрос и создать идею первого лид-магнита.',
+          month: 'Собрать связку: контент → лид-магнит → контакт → прогрев → консультация.',
+          quarter: 'Подключить дополнительные источники трафика, аналитику и улучшение конверсии.',
+          actions: ['Выбрать один сегмент клиентов', 'Определить его главную проблему', 'Создать лид-магнит и первый сценарий прогрева'],
+          tools: ['Генератор лид-магнита', 'AI-конструктор воронки', 'Контент-менеджер Telegram']
+        },
+        sales: {
+          title: 'Систематизировать продажи',
+          weak: 'Потенциальные клиенты и рабочее время могут теряться из-за отсутствия единых процессов.',
+          direction: 'От ручной импровизации — к понятной системе коммуникации и доведения до сделки.',
+          now: 'Описать путь клиента',
+          nowText: 'Нужно определить этапы общения, точки потери клиента и повторяющиеся ситуации, которые можно усилить ИИ.',
+          week: 'Создать сценарии для пяти частых ситуаций и систему обязательных повторных касаний.',
+          month: 'Собрать базу сообщений, скрипты, работу с возражениями и контроль клиентских задач.',
+          quarter: 'Подключить аналитику конверсии, автоматизацию и регулярное улучшение сценариев.',
+          actions: ['Описать путь клиента от первого контакта до сделки', 'Выделить пять самых частых возражений', 'Создать AI-библиотеку ответов и повторных касаний'],
+          tools: ['AI-помощник по возражениям', 'Конструктор скриптов', 'Карта клиентского пути']
+        }
+      };
+
+      const levels = [
+        { max: 6, name: 'AI-Наблюдатель' },
+        { max: 12, name: 'AI-Новичок' },
+        { max: 18, name: 'AI-Практик' },
+        { max: 24, name: 'AI-Систематизатор' },
+        { max: 30, name: 'AI-Стратег' }
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const screens = ['introScreen','quizScreen','analyzingScreen','resultScreen','labScreen'];
+      let current = 0;
+      let answers = Array(questions.length).fill(null);
+      let result = null;
+
+      const params = new URLSearchParams(location.search);
+      const startParam = tg?.initDataUnsafe?.start_param || params.get('tgWebAppStartParam') || params.get('startapp') || '';
+      if (/conference|forum/i.test(startParam)) $('sourcePill').textContent = 'Участник конференции';
+
+      function show(id) {
+        screens.forEach(s => $(s).classList.toggle('active', s === id));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function haptic(type = 'light') { try { tg?.HapticFeedback?.impactOccurred(type); } catch (_) {} }
+
+      function renderQuestion() {
+        const q = questions[current];
+        $('progressCategory').textContent = categories[q.category];
+        $('progressCount').textContent = `${current + 1} из ${questions.length}`;
+        $('progressBar').style.width = `${((current + 1) / questions.length) * 100}%`;
+        $('questionCategory').textContent = categories[q.category];
+        $('questionText').textContent = q.text;
+        $('answers').innerHTML = '';
+        q.answers.forEach((label, score) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `answer${answers[current] === score ? ' selected' : ''}`;
+          btn.innerHTML = `<span class="answer-index">${String.fromCharCode(65 + score)}</span><span>${label}</span>`;
+          btn.addEventListener('click', () => {
+            answers[current] = score;
+            haptic('light');
+            renderQuestion();
+          });
+          $('answers').appendChild(btn);
+        });
+        $('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+        $('nextBtn').disabled = answers[current] === null;
+        $('nextBtn').textContent = current === questions.length - 1 ? 'Получить результат' : 'Далее';
+      }
+
+      function calculate() {
+        const scores = Object.keys(categories).reduce((acc, key) => ({ ...acc, [key]: 0 }), {});
+        questions.forEach((q, i) => { scores[q.category] += answers[i]; });
+        const total = answers.reduce((sum, n) => sum + n, 0);
+        const level = levels.find(l => total <= l.max) || levels[levels.length - 1];
+        const minimum = Math.min(...Object.values(scores));
+        const weak = priority.find(key => scores[key] === minimum);
+        const maximum = Math.max(...Object.values(scores));
+        const strong = Object.keys(scores).find(key => scores[key] === maximum);
+        return { total, level: level.name, scores, weak, strong, route: routes[weak], createdAt: new Date().toISOString(), source: startParam || 'direct' };
+      }
+
+      function showAnalysis() {
+        show('analyzingScreen');
+        const lines = ['Определяем сильные стороны…', 'Находим главную точку роста…', 'Формируем план на 30 дней…'];
+        let i = 0;
+        const timer = setInterval(() => { i += 1; if (i < lines.length) $('analysisLine').textContent = lines[i]; }, 520);
+        setTimeout(() => { clearInterval(timer); result = calculate(); saveLocal(); renderResult(); show('resultScreen'); }, 1700);
+      }
+
+      function saveLocal() {
+        localStorage.setItem('evolutionEstateLabDiagnostic', JSON.stringify({ answers, result }));
+      }
+
+      function renderResult() {
+        const r = result;
+        $('resultLevel').textContent = r.level;
+        $('resultScore').textContent = r.total;
+        $('weakMessage').textContent = r.route.weak;
+        $('direction').textContent = r.route.direction;
+        $('nowTitle').textContent = r.route.now;
+        $('nowText').textContent = r.route.nowText;
+        $('weekText').textContent = r.route.week;
+        $('monthText').textContent = r.route.month;
+        $('quarterText').textContent = r.route.quarter;
+        $('bars').innerHTML = Object.entries(categories).map(([key, title]) => `<div><div class="bar-head"><span>${title}</span><span>${r.scores[key]} / 6</span></div><div class="bar"><div style="width:${(r.scores[key] / 6) * 100}%"></div></div></div>`).join('');
+        $('actions').innerHTML = r.route.actions.map((a, i) => `<li><b>${i + 1}</b><span>${a}</span></li>`).join('');
+        $('tools').innerHTML = r.route.tools.map(t => `<span class="tool">${t}</span>`).join('');
+        $('labFirstAction').textContent = r.route.actions[0];
+        $('labSummary').textContent = `${r.level} · ${categories[r.weak]}`;
+        const user = tg?.initDataUnsafe?.user;
+        if (user) {
+          $('userName').textContent = [user.first_name, user.last_name].filter(Boolean).join(' ');
+          $('userAvatar').textContent = (user.first_name || 'E').charAt(0).toUpperCase();
+        }
+      }
+
+      const EVA_IMAGE = 'https://i.postimg.cc/YS1Mwp9w/photo-2026-05-11-17-37-38.jpg';
+      const LOGO_IMAGE = 'https://i.postimg.cc/QMphrXtD/photo-2026-05-11-14-07-25.jpg';
+      const LAB_URL = ''; // Сюда будет добавлена ссылка на Evolution Estate Lab.
+      let resultCanvas = null;
+
+      function loadImage(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = url;
+        });
+      }
+
+      function roundedPath(ctx, x, y, w, h, radius) {
+        const r = Math.min(radius, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function fillRound(ctx, x, y, w, h, radius, fill, stroke) {
+        roundedPath(ctx, x, y, w, h, radius);
+        ctx.fillStyle = fill;
+        ctx.fill();
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke(); }
+      }
+
+      function wrapLines(ctx, text, maxWidth) {
+        const words = String(text).split(/\s+/);
+        const lines = [];
+        let line = '';
+        words.forEach(word => {
+          const test = line ? `${line} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = word; }
+          else line = test;
+        });
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawWrapped(ctx, text, x, y, maxWidth, lineHeight, maxLines = 99) {
+        const lines = wrapLines(ctx, text, maxWidth).slice(0, maxLines);
+        lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight));
+        return y + lines.length * lineHeight;
+      }
+
+      function coverImage(ctx, img, x, y, w, h, radius = 0) {
+        const scale = Math.max(w / img.width, h / img.height);
+        const sw = w / scale, sh = h / scale;
+        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+        ctx.save();
+        if (radius) { roundedPath(ctx, x, y, w, h, radius); ctx.clip(); }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        ctx.restore();
+      }
+
+      async function buildResultImage() {
+        if (!result) return null;
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const ctx = canvas.getContext('2d');
+        const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+        bg.addColorStop(0, '#090715'); bg.addColorStop(.52, '#171022'); bg.addColorStop(1, '#08060f');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+
+        ctx.strokeStyle = 'rgba(255,255,255,.045)'; ctx.lineWidth = 1;
+        for (let x = 0; x <= 1080; x += 54) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 1350); ctx.stroke(); }
+        for (let y = 0; y <= 1350; y += 54) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1080, y); ctx.stroke(); }
+
+        const glow = ctx.createRadialGradient(900, 170, 0, 900, 170, 460);
+        glow.addColorStop(0, 'rgba(146,82,255,.34)'); glow.addColorStop(1, 'rgba(146,82,255,0)');
+        ctx.fillStyle = glow; ctx.fillRect(440, 0, 640, 650);
+
+        const images = await Promise.allSettled([loadImage(LOGO_IMAGE), loadImage(EVA_IMAGE)]);
+        const logo = images[0].status === 'fulfilled' ? images[0].value : null;
+        const eva = images[1].status === 'fulfilled' ? images[1].value : null;
+
+        if (logo) coverImage(ctx, logo, 68, 58, 88, 88, 24);
+        ctx.fillStyle = '#fffaf3'; ctx.font = '800 25px Arial, sans-serif'; ctx.fillText('EVOLUTION ESTATE', 178, 91);
+        ctx.fillStyle = '#bdb5c9'; ctx.font = '700 17px Arial, sans-serif'; ctx.letterSpacing = '5px'; ctx.fillText('LAB · AI-ДИАГНОСТИКА', 178, 126);
+
+        if (eva) {
+          coverImage(ctx, eva, 735, 58, 277, 300, 38);
+          const shade = ctx.createLinearGradient(735, 58, 735, 358);
+          shade.addColorStop(.45, 'rgba(9,7,21,0)'); shade.addColorStop(1, 'rgba(9,7,21,.96)');
+          fillRound(ctx, 735, 58, 277, 300, 38, shade, 'rgba(190,147,255,.36)');
+          fillRound(ctx, 751, 291, 245, 47, 14, 'rgba(9,7,21,.86)', 'rgba(216,185,111,.34)');
+          ctx.fillStyle = '#d8b96f'; ctx.font = '800 13px Arial, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('ЭВА · АНАЛИЗ ГОТОВ', 873, 321);
+          ctx.textAlign = 'left';
+        }
+
+        ctx.fillStyle = '#a978ff'; ctx.font = '800 20px Arial, sans-serif'; ctx.fillText('ВАШ ПЕРСОНАЛЬНЫЙ AI-МАРШРУТ', 68, 210);
+        ctx.fillStyle = '#fffaf3'; ctx.font = '300 58px Arial, sans-serif';
+        drawWrapped(ctx, result.level.toUpperCase(), 68, 285, 625, 62, 2);
+        fillRound(ctx, 68, 370, 190, 66, 20, 'rgba(169,120,255,.15)', 'rgba(169,120,255,.38)');
+        ctx.fillStyle = '#d4b3ff'; ctx.font = '800 32px Arial, sans-serif'; ctx.fillText(`${result.total} / 30`, 99, 414);
+
+        fillRound(ctx, 68, 474, 944, 196, 28, 'rgba(70,38,111,.43)', 'rgba(169,120,255,.38)');
+        ctx.fillStyle = '#d8b96f'; ctx.font = '800 17px Arial, sans-serif'; ctx.fillText('ГЛАВНАЯ ТОЧКА РОСТА', 101, 517);
+        ctx.fillStyle = '#fffaf3'; ctx.font = '800 31px Arial, sans-serif'; ctx.fillText(categories[result.weak].toUpperCase(), 101, 561);
+        ctx.fillStyle = '#d9d2df'; ctx.font = '400 24px Arial, sans-serif';
+        drawWrapped(ctx, result.route.direction, 101, 606, 830, 32, 2);
+
+        ctx.fillStyle = '#fffaf3'; ctx.font = '800 20px Arial, sans-serif'; ctx.fillText('ПРОФИЛЬ ПО ПЯТИ НАПРАВЛЕНИЯМ', 68, 727);
+        let barY = 766;
+        Object.entries(categories).forEach(([key, title]) => {
+          ctx.fillStyle = '#d9d2df'; ctx.font = '500 18px Arial, sans-serif'; ctx.fillText(title, 68, barY);
+          ctx.fillStyle = '#958d9f'; ctx.textAlign = 'right'; ctx.fillText(`${result.scores[key]} / 6`, 1012, barY); ctx.textAlign = 'left';
+          fillRound(ctx, 68, barY + 14, 944, 12, 6, 'rgba(255,255,255,.08)');
+          const grad = ctx.createLinearGradient(68, 0, 1012, 0); grad.addColorStop(0, '#7044ca'); grad.addColorStop(.65, '#a978ff'); grad.addColorStop(1, '#b08a43');
+          fillRound(ctx, 68, barY + 14, Math.max(16, 944 * result.scores[key] / 6), 12, 6, grad);
+          barY += 62;
+        });
+
+        fillRound(ctx, 68, 1088, 944, 164, 28, 'rgba(255,255,255,.045)', 'rgba(255,255,255,.12)');
+        ctx.fillStyle = '#d8b96f'; ctx.font = '800 17px Arial, sans-serif'; ctx.fillText('ПЕРВЫЕ ТРИ ДЕЙСТВИЯ', 101, 1128);
+        ctx.font = '500 21px Arial, sans-serif';
+        result.route.actions.slice(0, 3).forEach((action, i) => {
+          ctx.fillStyle = '#a978ff'; ctx.font = '800 20px Arial, sans-serif'; ctx.fillText(`0${i + 1}`, 101, 1168 + i * 34);
+          ctx.fillStyle = '#eee8f2'; ctx.font = '500 20px Arial, sans-serif';
+          const short = wrapLines(ctx, action, 790)[0]; ctx.fillText(short, 151, 1168 + i * 34);
+        });
+
+        ctx.fillStyle = '#a9a1b2'; ctx.font = '500 17px Arial, sans-serif'; ctx.fillText('Полный план на 7 / 30 / 90 дней и инструменты — в Evolution Estate Lab', 68, 1304);
+        resultCanvas = canvas;
+        return canvas;
+      }
+
+      async function saveAsImage() {
+        const status = $('saveStatus');
+        $('saveBtn').disabled = true;
+        $('saveBtn').textContent = 'Создаём изображение…';
+        try {
+          const canvas = await buildResultImage();
+          $('resultImagePreview').src = canvas.toDataURL('image/png', 1);
+          $('imageModal').classList.add('open');
+          status.textContent = 'Карточка готова: PNG 1080×1350 пикселей.';
+          haptic('medium');
+        } catch (error) {
+          status.textContent = 'Не удалось создать изображение. Проверьте подключение к интернету и попробуйте ещё раз.';
+        } finally {
+          $('saveBtn').disabled = false;
+          $('saveBtn').textContent = 'Сохранить результат как картинку';
+        }
+      }
+
+      function downloadResultImage() {
+        if (!resultCanvas) return;
+        resultCanvas.toBlob(blob => {
+          if (!blob) return;
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `AI-marshrut-${result.level.replace(/[^a-zA-Zа-яА-Я0-9]+/g, '-')}.png`;
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }, 'image/png', 1);
+      }
+
+      $('startBtn').addEventListener('click', () => { haptic('medium'); current = 0; renderQuestion(); show('quizScreen'); });
+      $('backBtn').addEventListener('click', () => { if (current > 0) { current -= 1; renderQuestion(); } });
+      $('nextBtn').addEventListener('click', () => {
+        if (answers[current] === null) return;
+        if (current < questions.length - 1) { current += 1; renderQuestion(); show('quizScreen'); }
+        else { haptic('medium'); showAnalysis(); }
+      });
+      $('saveBtn').addEventListener('click', saveAsImage);
+      $('downloadImageBtn').addEventListener('click', downloadResultImage);
+      $('closeImageBtn').addEventListener('click', () => $('imageModal').classList.remove('open'));
+      $('imageModal').addEventListener('click', event => { if (event.target === $('imageModal')) $('imageModal').classList.remove('open'); });
+      $('labBtn').addEventListener('click', () => {
+        haptic('medium');
+        if (LAB_URL) { if (tg?.openTelegramLink && /^https:\/\/t\.me\//i.test(LAB_URL)) tg.openTelegramLink(LAB_URL); else location.href = LAB_URL; }
+        else show('labScreen');
+      });
+      $('backResultBtn').addEventListener('click', () => show('resultScreen'));
+      $('restartBtn').addEventListener('click', () => {
+        if (!confirm('Пройти диагностику заново? Текущие ответы будут заменены.')) return;
+        answers = Array(questions.length).fill(null); result = null; current = 0; localStorage.removeItem('evolutionEstateLabDiagnostic'); renderQuestion(); show('quizScreen');
+      });
+
+      try {
+        const saved = JSON.parse(localStorage.getItem('evolutionEstateLabDiagnostic'));
+        if (saved?.result && Array.isArray(saved.answers)) {
+          answers = saved.answers;
+          result = saved.result;
+          const resume = document.createElement('button');
+          resume.className = 'ghost';
+          resume.style.marginTop = '10px';
+          resume.textContent = 'Открыть сохранённый результат';
+          resume.addEventListener('click', () => { renderResult(); show('resultScreen'); });
+          $('startBtn').insertAdjacentElement('afterend', resume);
+        }
+      } catch (_) {}
+    })();
+  </script>
+</body>
+</html>
